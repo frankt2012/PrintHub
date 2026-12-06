@@ -32,7 +32,7 @@ right-click **PrintHub** in Applications and choose **Open**, or allow it under
 ## Features
 
 - **Live camera** for K2 printers through a bundled go2rtc helper and WebRTC
-- **Camera in the menu bar**, with a live snapshot and quick actions
+- **Camera in the menu bar**, with live video and quick actions
 - **Live telemetry**: state, progress, layers, time remaining, nozzle/bed/chamber
   temperatures, CFS presence and material status
 - **Read-only CFS panel**: slots, brand and product names, material, color swatches, unit temperature and humidity

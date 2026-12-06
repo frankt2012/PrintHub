@@ -111,10 +111,6 @@ final class PrinterSession: ObservableObject, Identifiable {
         Task { await refreshCFS() }
     }
 
-    var cameraSnapshotURL: URL? {
-        go2rtc.snapshotURL
-    }
-
     func refreshCFS() async {
         let host = config.host
 

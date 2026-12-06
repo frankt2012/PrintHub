@@ -74,6 +74,10 @@ struct CameraWebView: NSViewRepresentable {
 
         video.controls = false;
         video.muted = true;
+        const playResult = video.play();
+        if (playResult && typeof playResult.catch === 'function') {
+          playResult.catch(() => {});
+        }
         video.style.width = '100%';
         video.style.height = '100%';
         video.style.objectFit = 'contain';
@@ -83,7 +87,20 @@ struct CameraWebView: NSViewRepresentable {
         if (info) info.style.display = 'none';
 
         if (video.videoWidth > 0 && video.readyState >= 2) {
-          try { window.webkit.messageHandlers.camera.postMessage('ready'); } catch (e) {}
+          // readyState can be reached before the first frame is actually
+          // presented, which leaves the menu bar preview black for several
+          // seconds. Wait for the first presented frame instead.
+          if (!video.dataset.printhubReady) {
+            video.dataset.printhubReady = '1';
+            const reportReady = () => {
+              try { window.webkit.messageHandlers.camera.postMessage('ready'); } catch (e) {}
+            };
+            if (typeof video.requestVideoFrameCallback === 'function') {
+              video.requestVideoFrameCallback(() => reportReady());
+            } else {
+              reportReady();
+            }
+          }
           return true;
         }
         return false;

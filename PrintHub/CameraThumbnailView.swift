@@ -1,30 +1,48 @@
-import AppKit
 import SwiftUI
 
+/// Live camera preview for the menu bar. This uses the same WebRTC surface as
+/// the main window instead of polling a JPEG snapshot; go2rtc needs an external
+/// ffmpeg binary to produce those snapshots, which the app does not bundle.
 struct CameraThumbnailView: View {
     let url: URL?
 
-    @State private var image: NSImage?
+    @State private var isReady = false
+    @State private var isVisible = true
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(Color.black)
 
-            if let image {
-                Image(nsImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipped()
+            if let url, isVisible {
+                CameraWebView(
+                    url: url,
+                    onReady: { isReady = true },
+                    onFailure: { _ in isReady = false }
+                )
+                .id(url)
+                .transition(.opacity)
             } else {
                 VStack(spacing: 6) {
-                    Image(systemName: url == nil ? "camera.fill" : "arrow.clockwise")
+                    Image(systemName: "camera.fill")
                         .foregroundStyle(.white.opacity(0.45))
-                    Text(url == nil ? "Camera starting…" : "Updating…")
+                    Text("Camera starting…")
                         .font(.caption2)
                         .foregroundStyle(.white.opacity(0.6))
                 }
+            }
+
+            if url != nil, !isReady {
+                VStack(spacing: 6) {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.white)
+                    Text("Connecting…")
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.6))
+                }
+                .padding(6)
+                .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 6))
             }
 
             VStack {
@@ -41,7 +59,7 @@ struct CameraThumbnailView: View {
                 Spacer()
             }
             .padding(8)
-            .opacity(image == nil ? 0 : 1)
+            .opacity(isReady ? 1 : 0)
         }
         .frame(width: 272, height: 153)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -49,25 +67,16 @@ struct CameraThumbnailView: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(.white.opacity(0.08))
         )
-        .help("Live camera snapshot")
-        .task(id: url) {
-            await loadLoop()
+        .help("Live camera")
+        .onChange(of: url) { _, _ in
+            isReady = false
         }
-    }
-
-    @MainActor
-    private func loadLoop() async {
-        guard let url else {
-            image = nil
-            return
+        .onAppear {
+            isVisible = true
         }
-
-        while !Task.isCancelled {
-            if let (data, _) = try? await URLSession.shared.data(from: url),
-               let loaded = NSImage(data: data) {
-                image = loaded
-            }
-            try? await Task.sleep(nanoseconds: 1_000_000_000)
+        .onDisappear {
+            isVisible = false
+            isReady = false
         }
     }
 }

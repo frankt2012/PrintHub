@@ -38,7 +38,12 @@ struct PrintHubApp: App {
         MenuBarExtra {
             MenuBarView(model: model)
         } label: {
-            Image(systemName: "cube.transparent")
+            Image("MenuBarIcon")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 22, height: 22)
+                .accessibilityLabel("PrintHub")
                 .help("PrintHub status menu: printer state, temperatures, and quick actions")
         }
         .menuBarExtraStyle(.window)

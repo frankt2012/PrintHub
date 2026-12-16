@@ -40,9 +40,12 @@ right-click **PrintHub** in Applications and choose **Open**, or allow it under
   targets, and Home X / Y / Z / All
 - **Focus Camera** and **Full Screen** modes
 - **Multi-printer sidebar** with persistent entries and Add Printer
+- **Nearby printer discovery** that finds Creality printers on the local network, with manual IP/hostname fallback
 - **Menu bar extra** with status, temperatures, time remaining, and quick actions
 - **Notifications** for print complete, error, and paused
 - Local-only: no account and no cloud dependency
+
+![PrintHub Add Printer](docs/PrintHub-add-printer.png)
 
 ![PrintHub CFS panel](docs/PrintHub-cfs.png)
 
@@ -61,6 +64,8 @@ right-click **PrintHub** in Applications and choose **Open**, or allow it under
 
 - K2 cameras use go2rtc and a WKWebView camera surface. Native MJPEG for K1-family
   printers is the next camera path.
+- Automatic discovery scans the local IPv4 /24 subnets on active Wi-Fi/Ethernet
+  interfaces. Printers on other subnets can still be added manually.
 - CFS support is read-only: PrintHub shows what the printer reports but does not change
   materials, colors, or slots.
 - Brand and product names come from the printer's stored filament definitions. A

@@ -22,7 +22,7 @@ struct ContentView: View {
         }
         .navigationTitle("PrintHub")
         .sheet(isPresented: $showAddPrinter) {
-            AddPrinterView { name, host in
+            AddPrinterView(existingHosts: Set(model.printers.map(\.host))) { name, host in
                 model.addPrinter(name: name, host: host)
             }
         }
@@ -198,24 +198,33 @@ struct PrinterRow: View {
 
 struct AddPrinterView: View {
     @Environment(\.dismiss) private var dismiss
+    @StateObject private var discovery = PrinterDiscovery()
     @State private var name = "K2 Plus"
     @State private var host = ""
 
+    let existingHosts: Set<String>
     let onAdd: (String, String) -> Void
+
+    init(existingHosts: Set<String> = [], onAdd: @escaping (String, String) -> Void) {
+        self.existingHosts = existingHosts
+        self.onAdd = onAdd
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Add Printer")
-                .font(.title2.weight(.semibold))
-            Text("Enter the printer's local IP address. Discovery is coming next.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            Form {
-                TextField("Name", text: $name)
-                TextField("IP address or hostname", text: $host)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Add Printer")
+                    .font(.title2.weight(.semibold))
+                Text("Nearby Creality printers appear automatically. You can also enter an IP address.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-            .formStyle(.grouped)
+
+            nearbySection
+
+            Divider()
+
+            manualSection
 
             HStack {
                 Spacer()
@@ -230,6 +239,124 @@ struct AddPrinterView: View {
             }
         }
         .padding(20)
-        .frame(width: 420)
+        .frame(width: 500)
+        .onAppear { discovery.start() }
+        .onDisappear { discovery.stop() }
+    }
+
+    private var nearbySection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Label("Nearby Printers", systemImage: "bonjour")
+                    .font(.headline)
+                Spacer()
+                if discovery.isSearching {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+                Button {
+                    discovery.refresh()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .buttonStyle(.borderless)
+                .help("Search again")
+            }
+
+            if !discovery.printers.isEmpty {
+                ScrollView {
+                    VStack(spacing: 6) {
+                        ForEach(discovery.printers) { printer in
+                            DiscoveredPrinterRow(
+                                printer: printer,
+                                isAdded: existingHosts.contains(printer.host)
+                            ) {
+                                onAdd(printer.suggestedName, printer.host)
+                                dismiss()
+                            }
+                        }
+                    }
+                }
+                .frame(maxHeight: 220)
+            } else if discovery.isSearching {
+                HStack(spacing: 8) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("Looking for printers on your network…")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            } else if let error = discovery.errorText {
+                Text(error)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("No printers found. Make sure the printer is on the same network, or enter its address below.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var manualSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Manual Entry")
+                .font(.headline)
+            Text("Enter the printer's IP address or hostname if it doesn't appear above.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Name")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                TextField("K2 Plus", text: $name)
+                    .textFieldStyle(.roundedBorder)
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("IP address or hostname")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                TextField("192.168.1.50", text: $host)
+                    .textFieldStyle(.roundedBorder)
+            }
+        }
+    }
+}
+
+private struct DiscoveredPrinterRow: View {
+    let printer: DiscoveredPrinter
+    let isAdded: Bool
+    let onAdd: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "printer.fill")
+                .foregroundStyle(.secondary)
+                .frame(width: 22)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(printer.suggestedName)
+                    .font(.body.weight(.medium))
+                Text(printer.subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+
+            if isAdded {
+                Text("Added")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Button("Add", action: onAdd)
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+            }
+        }
+        .padding(8)
+        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 8))
     }
 }

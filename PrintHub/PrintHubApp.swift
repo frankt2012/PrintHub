@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct PrintHubApp: App {
     @StateObject private var model = PrintHubModel()
+    @StateObject private var timer = PrintTimerModel()
 
     var body: some Scene {
         WindowGroup(id: "main") {
@@ -14,6 +15,7 @@ struct PrintHubApp: App {
         }
         .windowStyle(.titleBar)
         .defaultSize(width: 1280, height: 820)
+
         .commands {
             CommandGroup(after: .appInfo) {
                 Button("Reconnect Printer") {
@@ -35,8 +37,14 @@ struct PrintHubApp: App {
             }
         }
 
+        Window("Print Timer", id: "print-timer") {
+            PrintTimerView(model: timer)
+        }
+        .windowResizability(.contentSize)
+        .defaultSize(width: 470, height: 670)
+
         MenuBarExtra {
-            MenuBarView(model: model)
+            MenuBarView(model: model, timer: timer)
         } label: {
             Image("MenuBarIcon")
                 .renderingMode(.template)
@@ -49,7 +57,7 @@ struct PrintHubApp: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView(model: model)
+            SettingsView(model: model, timer: timer)
         }
     }
 }

@@ -7,6 +7,9 @@ struct InspectorView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                if let error = session.snapshot.k2Error, session.snapshot.hasError {
+                    errorSection(error)
+                }
                 jobSection
                 temperaturesSection
                 machineSection
@@ -44,6 +47,23 @@ struct InspectorView: View {
                 InfoRow("Time left", session.snapshot.leftTime.map(PrinterSnapshot.formatDuration) ?? "—")
                 InfoRow("Elapsed", session.snapshot.elapsedTime.map(PrinterSnapshot.formatDuration) ?? "—")
                 InfoRow("Layer", layerText)
+                if let speed = session.printSpeedPercent {
+                    InfoRow("Speed", "\(speed)%")
+                }
+            }
+        }
+    }
+
+    private func errorSection(_ error: K2Error) -> some View {
+        InspectorSection(title: "ERROR") {
+            VStack(alignment: .leading, spacing: 5) {
+                Text("\(error.code) · \(error.title)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.orange)
+                Text(error.fix)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

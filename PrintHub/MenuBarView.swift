@@ -4,11 +4,12 @@ import SwiftUI
 
 struct MenuBarView: View {
     @ObservedObject var model: PrintHubModel
+    @ObservedObject var timer: PrintTimerModel
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         if let session = model.selectedSession {
-            MenuBarPrinterView(model: model, session: session)
+            MenuBarPrinterView(model: model, session: session, timer: timer)
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 Text("No printer selected")
@@ -17,6 +18,7 @@ struct MenuBarView: View {
                     openWindow(id: "main")
                     NSApp.activate(ignoringOtherApps: true)
                 }
+                PrintTimerMenuSection(model: timer)
             }
             .padding(14)
             .frame(width: 300)
@@ -29,6 +31,7 @@ struct MenuBarView: View {
 private struct MenuBarPrinterView: View {
     @ObservedObject var model: PrintHubModel
     @ObservedObject var session: PrinterSession
+    @ObservedObject var timer: PrintTimerModel
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -37,6 +40,7 @@ private struct MenuBarPrinterView: View {
             header
             metrics
             actions
+            PrintTimerMenuSection(model: timer)
         }
         .padding(14)
         .frame(width: 300)

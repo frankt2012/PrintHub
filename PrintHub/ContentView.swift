@@ -4,6 +4,7 @@ import PrintHubKit
 
 struct ContentView: View {
     @ObservedObject var model: PrintHubModel
+    @Environment(\.openWindow) private var openWindow
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var showInspector = true
     @State private var focusMode = false
@@ -28,6 +29,15 @@ struct ContentView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    openWindow(id: "print-timer")
+                } label: {
+                    Label("Print Timer", systemImage: "clock")
+                        .help("Print Timer: calculate when a print will finish")
+                }
+                .help("Print Timer: calculate when a print will finish")
+                .accessibilityLabel("Print Timer")
+
                 Button {
                     toggleFocusMode()
                 } label: {

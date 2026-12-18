@@ -102,4 +102,51 @@ extension CFSStateTests {
         XCTAssertEqual(unit.slots[0].material, "Material 000009")
         XCTAssertEqual(unit.slots[0].colorHex, "#112233")
     }
+
+    func testAutoRefillPartnersComeFromSameMaterialGroups() throws {
+        let box = try JSONValue.decode("""
+        {
+          "state": "connect",
+          "filament": 1,
+          "auto_refill": 1,
+          "same_material": [
+            ["000001", "0ff0000", ["T1A", "T1B"], "PLA"],
+            ["000001", "0ffffff", ["T1C"], "PLA"]
+          ],
+          "T1": {
+            "state": "connect",
+            "color_value": ["0ff0000", "0ff0000", "0ffffff", "-1"],
+            "material_type": ["000001", "000001", "000001", "-1"],
+            "remain_len": ["-1", "-1", "-1", "-1"]
+          }
+        }
+        """)
+        let state = CFSState.parse(box)
+        XCTAssertTrue(state.autoRefill)
+        let slots = try XCTUnwrap(state.units.first?.slots)
+        XCTAssertEqual(slots[0].refillPartners, ["T1B"])
+        XCTAssertEqual(slots[1].refillPartners, ["T1A"])
+        XCTAssertTrue(slots[2].refillPartners.isEmpty)
+        XCTAssertTrue(slots[3].refillPartners.isEmpty)
+    }
+
+    func testAutoRefillBadgesAreHiddenWhenDisabled() throws {
+        let box = try JSONValue.decode("""
+        {
+          "state": "connect",
+          "filament": 1,
+          "auto_refill": 0,
+          "same_material": [["000001", "0ff0000", ["T1A", "T1B"], "PLA"]],
+          "T1": {
+            "state": "connect",
+            "color_value": ["0ff0000", "0ff0000", "-1", "-1"],
+            "material_type": ["000001", "000001", "-1", "-1"],
+            "remain_len": ["-1", "-1", "-1", "-1"]
+          }
+        }
+        """)
+        let state = CFSState.parse(box)
+        XCTAssertFalse(state.autoRefill)
+        XCTAssertTrue(try XCTUnwrap(state.units.first?.slots).allSatisfy { $0.refillPartners.isEmpty })
+    }
 }

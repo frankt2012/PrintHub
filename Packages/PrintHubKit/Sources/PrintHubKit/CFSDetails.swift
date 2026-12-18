@@ -1,5 +1,49 @@
 import Foundation
 
+
+/// Read-only CFS feature switches reported by the printer's `boxConfig`.
+public struct CFSSettings: Equatable, Sendable {
+    public let autoRefill: Bool?
+    public let insertionDetection: Bool?
+    public let startupDetection: Bool?
+    public let autoUpdateFilament: Bool?
+
+    public init(
+        autoRefill: Bool? = nil,
+        insertionDetection: Bool? = nil,
+        startupDetection: Bool? = nil,
+        autoUpdateFilament: Bool? = nil
+    ) {
+        self.autoRefill = autoRefill
+        self.insertionDetection = insertionDetection
+        self.startupDetection = startupDetection
+        self.autoUpdateFilament = autoUpdateFilament
+    }
+
+    public var hasAnyValue: Bool {
+        autoRefill != nil || insertionDetection != nil
+            || startupDetection != nil || autoUpdateFilament != nil
+    }
+
+    public static func parse(_ message: JSONValue) -> CFSSettings? {
+        let root = message["boxConfig"] ?? message
+        guard root.objectValue != nil else { return nil }
+
+        func flag(_ key: String) -> Bool? {
+            guard let value = root[key] else { return nil }
+            return value.boolValue
+        }
+
+        let settings = CFSSettings(
+            autoRefill: flag("autoRefill"),
+            insertionDetection: flag("cAutoFeed"),
+            startupDetection: flag("cSelfTest"),
+            autoUpdateFilament: flag("cAutoUpdateFilament")
+        )
+        return settings.hasAnyValue ? settings : nil
+    }
+}
+
 /// Brand and product names for each CFS slot.
 ///
 /// Moonraker's `box` object only carries numeric material codes and colour
@@ -151,6 +195,65 @@ public enum CFSPrinterReader {
                 throw CFSPrinterError.timeout
             }
             return details
+        }
+    }
+}
+
+extension CFSPrinterReader {
+    /// Reads the printer's CFS feature switches. Read-only; the app does not
+    /// write these values.
+    public static func fetchSettings(
+        host: String,
+        port: UInt16 = 9999,
+        timeout: TimeInterval = 3
+    ) async throws -> CFSSettings {
+        let client = WebSocketClient()
+        try await client.connect(host: host, port: port, timeout: min(timeout, 3))
+        defer { client.close() }
+
+        try await client.send(text: #"{"method":"get","params":{"boxConfig":1}}"#)
+
+        return try await withThrowingTaskGroup(of: CFSSettings.self) { group in
+            group.addTask {
+                for await event in client.events {
+                    switch event {
+                    case .text(let text):
+                        if text.contains("heart_beat") {
+                            try? await client.send(text: "ok")
+                            continue
+                        }
+                        guard text.contains("\"boxConfig\""),
+                              let message = try? JSONValue.decode(text),
+                              let settings = CFSSettings.parse(message) else {
+                            continue
+                        }
+                        return settings
+
+                    case .failed(let message):
+                        throw CFSPrinterError.connection(message)
+
+                    case .closed:
+                        throw CFSPrinterError.connection("closed before boxConfig")
+
+                    case .ready, .binary:
+                        continue
+                    }
+                }
+
+                throw CFSPrinterError.connection("closed before boxConfig")
+            }
+
+            group.addTask {
+                try await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
+                throw CFSPrinterError.timeout
+            }
+
+            defer { group.cancelAll() }
+
+            guard let settings = try await group.next() else {
+                throw CFSPrinterError.timeout
+            }
+            return settings
         }
     }
 }

@@ -20,6 +20,10 @@ struct CFSPanel: View {
                         CFSUnitView(unit: unit)
                     }
                 }
+
+                if let settings = cfs.settings, settings.hasAnyValue {
+                    CFSSettingsView(settings: settings)
+                }
             } else if connectedFromTelemetry {
                 HStack(spacing: 8) {
                     ProgressView()
@@ -96,8 +100,16 @@ private struct CFSSlotView: View {
                 )
 
             VStack(alignment: .leading, spacing: 1) {
-                Text(slot.id)
-                    .font(.system(size: 10, weight: .semibold))
+                HStack(spacing: 3) {
+                    Text(slot.id)
+                        .font(.system(size: 10, weight: .semibold))
+                    if !slot.refillPartners.isEmpty {
+                        Image(systemName: "arrow.left.arrow.right")
+                            .font(.system(size: 7, weight: .bold))
+                            .foregroundStyle(.teal)
+                            .help("Auto-Refill backup: \(slot.refillPartners.joined(separator: ", "))")
+                    }
+                }
                 Text(slot.isPresent ? slot.displayName : "Empty")
                     .font(.system(size: 9))
                     .foregroundStyle(.secondary)
@@ -123,6 +135,59 @@ private struct CFSSlotView: View {
             return Color.gray.opacity(0.25)
         }
         return Color(hex: hex) ?? .gray
+    }
+}
+
+private struct CFSSettingsView: View {
+    let settings: CFSSettings
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text("CFS SETTINGS")
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(.secondary)
+
+            LazyVGrid(
+                columns: [
+                    GridItem(.flexible(), spacing: 4),
+                    GridItem(.flexible(), spacing: 4)
+                ],
+                alignment: .leading,
+                spacing: 4
+            ) {
+                if let value = settings.autoRefill {
+                    CFSFlagView(label: "Auto-Refill", value: value)
+                }
+                if let value = settings.insertionDetection {
+                    CFSFlagView(label: "Insert detection", value: value)
+                }
+                if let value = settings.startupDetection {
+                    CFSFlagView(label: "Startup detection", value: value)
+                }
+                if let value = settings.autoUpdateFilament {
+                    CFSFlagView(label: "Auto-update", value: value)
+                }
+            }
+        }
+        .padding(.top, 2)
+    }
+}
+
+private struct CFSFlagView: View {
+    let label: String
+    let value: Bool
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: value ? "checkmark.circle.fill" : "circle")
+                .font(.system(size: 8))
+                .foregroundStyle(value ? .teal : .secondary)
+            Text(label)
+                .font(.system(size: 9))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
     }
 }
 

@@ -143,4 +143,41 @@ final class CFSDetailsTests: XCTestCase {
         )
         XCTAssertEqual(generic.displayName, "Kingroon PLA")
     }
+
+    func testParsesBoxConfigSettings() throws {
+        let message = try JSONValue.decode("""
+        {
+          "boxConfig": {
+            "autoRefill": 1,
+            "cAutoFeed": 0,
+            "cSelfTest": 1,
+            "cAutoUpdateFilament": 0
+          }
+        }
+        """)
+        let settings = try XCTUnwrap(CFSSettings.parse(message))
+        XCTAssertEqual(settings.autoRefill, true)
+        XCTAssertEqual(settings.insertionDetection, false)
+        XCTAssertEqual(settings.startupDetection, true)
+        XCTAssertEqual(settings.autoUpdateFilament, false)
+        XCTAssertTrue(settings.hasAnyValue)
+    }
+
+    func testBoxConfigIsMatchedOnlyWhenFieldIsPresent() throws {
+        XCTAssertNil(CFSSettings.parse(try JSONValue.decode(#"{"boxConfig": {}}"#)))
+        XCTAssertNil(CFSSettings.parse(try JSONValue.decode(#"{"other": 1}"#)))
+    }
+
+    func testApplyingSettingsPreservesSlots() throws {
+        let state = CFSState(connected: true, filamentUseUp: false, units: [])
+        let settings = CFSSettings(
+            autoRefill: true,
+            insertionDetection: false,
+            startupDetection: true,
+            autoUpdateFilament: false
+        )
+        let updated = state.applying(settings: settings)
+        XCTAssertEqual(updated.settings, settings)
+        XCTAssertTrue(updated.connected)
+    }
 }

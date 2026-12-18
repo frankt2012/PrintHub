@@ -11,6 +11,8 @@ public struct CFSSlot: Identifiable, Equatable, Sendable {
     /// when that read is unavailable.
     public let brand: String?
     public let productName: String?
+    /// Other slots the printer groups with this one for Auto-Refill.
+    public let refillPartners: [String]
 
     public init(
         id: String,
@@ -19,7 +21,8 @@ public struct CFSSlot: Identifiable, Equatable, Sendable {
         remaining: String?,
         isPresent: Bool,
         brand: String? = nil,
-        productName: String? = nil
+        productName: String? = nil,
+        refillPartners: [String] = []
     ) {
         self.id = id
         self.material = material
@@ -28,6 +31,7 @@ public struct CFSSlot: Identifiable, Equatable, Sendable {
         self.isPresent = isPresent
         self.brand = brand
         self.productName = productName
+        self.refillPartners = refillPartners
     }
 
     /// Remaining length as reported by the CFS, or nil when the printer uses
@@ -72,12 +76,22 @@ public struct CFSUnit: Identifiable, Equatable, Sendable {
 public struct CFSState: Equatable, Sendable {
     public let connected: Bool
     public let filamentUseUp: Bool
+    public let autoRefill: Bool
     public let units: [CFSUnit]
+    public let settings: CFSSettings?
 
-    public init(connected: Bool, filamentUseUp: Bool, units: [CFSUnit]) {
+    public init(
+        connected: Bool,
+        filamentUseUp: Bool,
+        autoRefill: Bool = false,
+        units: [CFSUnit],
+        settings: CFSSettings? = nil
+    ) {
         self.connected = connected
         self.filamentUseUp = filamentUseUp
+        self.autoRefill = autoRefill
         self.units = units
+        self.settings = settings
     }
 
     public static func parse(_ box: JSONValue) -> CFSState {
@@ -85,9 +99,11 @@ public struct CFSState: Equatable, Sendable {
         let state = fields["state"]?.stringValue?.lowercased()
         let connected = state == "connect" || (fields["filament"]?.intValue ?? 0) > 0
         let filamentUseUp = fields["filament_useup"]?.boolValue == true
+        let autoRefill = fields["auto_refill"]?.boolValue == true
 
         // Creality maps loaded material/color to CFS slot names in same_material.
         var descriptions: [String: (material: String, color: String?)] = [:]
+        var refillPartners: [String: [String]] = [:]
         for item in fields["same_material"]?.arrayValue ?? [] {
             guard let values = item.arrayValue,
                   values.count >= 4,
@@ -96,9 +112,14 @@ public struct CFSState: Equatable, Sendable {
             }
 
             let color = values[1].stringValue
-            for slot in values[2].arrayValue ?? [] {
-                guard let name = slot.stringValue else { continue }
+            let names = (values[2].arrayValue ?? []).compactMap(\.stringValue)
+            for name in names {
                 descriptions[name] = (material, color)
+            }
+            if names.count > 1 {
+                for name in names {
+                    refillPartners[name] = names.filter { $0 != name }
+                }
             }
         }
 
@@ -130,7 +151,8 @@ public struct CFSState: Equatable, Sendable {
                     material: present ? material : nil,
                     colorHex: present ? color : nil,
                     remaining: present ? remaining : nil,
-                    isPresent: present
+                    isPresent: present,
+                    refillPartners: autoRefill ? (refillPartners[id] ?? []) : []
                 ))
             }
 
@@ -144,7 +166,12 @@ public struct CFSState: Equatable, Sendable {
             ))
         }
 
-        return CFSState(connected: connected, filamentUseUp: filamentUseUp, units: units)
+        return CFSState(
+            connected: connected,
+            filamentUseUp: filamentUseUp,
+            autoRefill: autoRefill,
+            units: units
+        )
     }
 
     /// Merge brand and product names read from the printer's `boxsInfo`.
@@ -174,7 +201,8 @@ public struct CFSState: Equatable, Sendable {
                         remaining: slot.remaining,
                         isPresent: slot.isPresent,
                         brand: detail.brand,
-                        productName: detail.productName
+                        productName: detail.productName,
+                        refillPartners: slot.refillPartners
                     )
                 }
             )
@@ -183,7 +211,20 @@ public struct CFSState: Equatable, Sendable {
         return CFSState(
             connected: connected,
             filamentUseUp: filamentUseUp,
-            units: mergedUnits
+            autoRefill: autoRefill,
+            units: mergedUnits,
+            settings: settings
+        )
+    }
+
+    public func applying(settings: CFSSettings?) -> CFSState {
+        guard let settings else { return self }
+        return CFSState(
+            connected: connected,
+            filamentUseUp: filamentUseUp,
+            autoRefill: autoRefill,
+            units: units,
+            settings: settings
         )
     }
 
@@ -258,6 +299,32 @@ public struct MoonrakerClient: Sendable {
             throw MoonrakerError.missingBox
         }
         return CFSState.parse(box)
+    }
+
+    /// Current print speed factor (1.0 = 100%) from Moonraker's `gcode_move`.
+    public func fetchSpeedFactor() async throws -> Double? {
+        var components = URLComponents()
+        components.scheme = "http"
+        components.host = host
+        components.port = Int(port)
+        components.path = "/printer/objects/query"
+        components.queryItems = [URLQueryItem(name: "gcode_move", value: "speed_factor")]
+
+        guard let url = components.url else {
+            throw MoonrakerError.invalidURL
+        }
+
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 5
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse,
+              (200..<300).contains(http.statusCode) else {
+            throw MoonrakerError.badResponse
+        }
+
+        let root = try JSONValue.decode(data)
+        return root["result"]?["status"]?["gcode_move"]?["speed_factor"]?.doubleValue
     }
 }
 

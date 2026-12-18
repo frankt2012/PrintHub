@@ -49,6 +49,7 @@ final class PrinterSession: ObservableObject, Identifiable {
     @Published private(set) var camera: CameraState = .idle
     @Published private(set) var cameraURL: URL?
     @Published private(set) var cfs: CFSState?
+    @Published private(set) var printSpeedPercent: Int?
 
     private let go2rtc: Go2RTCSupervisor
     private var client: WebSocketClient?
@@ -57,6 +58,7 @@ final class PrinterSession: ObservableObject, Identifiable {
     private var retryTask: Task<Void, Never>?
     private var cfsTask: Task<Void, Never>?
     private var cfsDetails: CFSDetails?
+    private var cfsSettings: CFSSettings?
     private var lastNotifiedState: PrinterState = .unknown
     private var started = false
 
@@ -115,18 +117,28 @@ final class PrinterSession: ObservableObject, Identifiable {
         let host = config.host
 
         // Moonraker's codes arrive first so the panel can render immediately;
-        // the printer's brand/product names follow when port 9999 answers.
+        // the printer's brand/product names and settings follow when port 9999
+        // answers.
         if let base = try? await MoonrakerClient(host: host).fetchCFS() {
-            cfs = base.applying(cfsDetails)
+            cfs = base.applying(cfsDetails).applying(settings: cfsSettings)
         }
 
-        guard let details = try? await CFSPrinterReader.fetch(host: host) else {
-            return
+        if let details = try? await CFSPrinterReader.fetch(host: host) {
+            cfsDetails = details
+            if let current = cfs {
+                cfs = current.applying(details).applying(settings: cfsSettings)
+            }
         }
 
-        cfsDetails = details
-        if let current = cfs {
-            cfs = current.applying(details)
+        if let settings = try? await CFSPrinterReader.fetchSettings(host: host) {
+            cfsSettings = settings
+            if let current = cfs {
+                cfs = current.applying(settings: settings)
+            }
+        }
+
+        if let factor = try? await MoonrakerClient(host: host).fetchSpeedFactor() {
+            printSpeedPercent = Int((factor * 100).rounded())
         }
     }
 
@@ -316,10 +328,16 @@ final class PrinterSession: ObservableObject, Identifiable {
                 body: "\(file) completed."
             )
         case .error where previous != .error:
-            let code = snapshot.errorCode.map { "Error \($0)." } ?? "The printer reported an error."
+            let detail: String
+            if let error = snapshot.k2Error {
+                detail = "\(error.code): \(error.title). \(error.fix)"
+            } else {
+                let code = snapshot.errorCode.map { "Error \($0)." } ?? "The printer reported an error."
+                detail = code
+            }
             NotificationManager.post(
                 title: "\(name) reported an error",
-                body: "\(code) \(file)"
+                body: "\(detail) \(file)"
             )
         case .paused where previous == .printing || previous == .processing:
             NotificationManager.post(

@@ -153,6 +153,21 @@ public struct PrinterSnapshot: Sendable {
 
     public var hasError: Bool { (errorCode ?? 0) != 0 }
 
+    /// Raw fields from the printer's `err` object, used by the K2 error decoder.
+    public var rawErrorKey: String? { errorField("key") }
+    public var rawErrorValue: String? { errorField("value") }
+
+    public var k2Error: K2Error? {
+        K2ErrorDecoder.decode(key: rawErrorKey, value: rawErrorValue)
+    }
+
+    private func errorField(_ key: String) -> String? {
+        guard let value = raw["err"]?[key] else { return nil }
+        if let string = value.stringValue { return string }
+        if let number = value.intValue { return String(number) }
+        return nil
+    }
+
     public var cfsInfo: JSONValue? { raw["boxsInfo"] }
 
     // MARK: - Derived state

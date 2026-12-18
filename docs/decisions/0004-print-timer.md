@@ -20,6 +20,8 @@ Move PrintClock's macOS features into PrintHub:
   start-now/custom start, finish time, countdown, progress, copy-finish-time,
   and remembered duration
 - A compact finish-time summary in the PrintHub menu bar popover
+- Automatic live sync with the selected printer while it is printing; manual
+  entry returns when the printer is idle
 - A timer-finished notification using its own identifier
 - Launch at login and a manual GitHub release update check in PrintHub Settings
 

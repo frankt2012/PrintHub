@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import PrintHubKit
 
-struct PrintTimerView: View {
+struct PrintTimerManualView: View {
     @ObservedObject var model: PrintTimerModel
     @State private var copied = false
 
@@ -325,5 +325,5 @@ private extension View {
 }
 
 #Preview {
-    PrintTimerView(model: PrintTimerModel())
+    PrintTimerManualView(model: PrintTimerModel())
 }

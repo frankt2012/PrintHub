@@ -18,7 +18,7 @@ struct MenuBarView: View {
                     openWindow(id: "main")
                     NSApp.activate(ignoringOtherApps: true)
                 }
-                PrintTimerMenuSection(model: timer)
+                PrintTimerMenuSection(model: timer, session: nil)
             }
             .padding(14)
             .frame(width: 300)
@@ -40,7 +40,7 @@ private struct MenuBarPrinterView: View {
             header
             metrics
             actions
-            PrintTimerMenuSection(model: timer)
+            PrintTimerMenuSection(model: timer, session: session)
         }
         .padding(14)
         .frame(width: 300)

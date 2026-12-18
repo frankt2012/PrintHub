@@ -38,7 +38,7 @@ struct PrintHubApp: App {
         }
 
         Window("Print Timer", id: "print-timer") {
-            PrintTimerView(model: timer)
+            PrintTimerView(model: timer, hub: model)
         }
         .windowResizability(.contentSize)
         .defaultSize(width: 470, height: 670)

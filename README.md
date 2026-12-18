@@ -37,8 +37,8 @@ right-click **PrintHub** in Applications and choose **Open**, or allow it under
   temperatures, CFS presence and material status
 - **Read-only CFS panel**: slots, brand and product names, material, color swatches, unit temperature and humidity
 - **CFS extras**: Auto-Refill backup badges, read-only CFS feature switches, K2/CFS error decoder, and print-speed display
-- **Print Timer** (merged from PrintClock): enter a print time, see the finish time, countdown, and progress, copy the finish time, and get a notification when the timer finishes
-- **Print Timer in the menu bar** with a live finish time and countdown
+- **Print Timer** (merged from PrintClock): automatically follows the selected printer while it is printing, or acts as a manual finish-time calculator when idle
+- **Print Timer in the menu bar** with a live finish time, countdown, and progress
 - **Safe controls**: pause/resume, stop with confirmation, light, nozzle/bed/chamber
   targets, and Home X / Y / Z / All
 - **Focus Camera** and **Full Screen** modes

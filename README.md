@@ -1,6 +1,13 @@
 # PrintHub
 
+![AI-built](https://img.shields.io/badge/AI--built-DeepSeek%20V4.1%20Flash-purple)
+
 A native macOS control room for Creality 3D printers.
+
+> **AI-built:** This project was developed with substantial AI assistance — the
+> code, UI, tests, and documentation were produced with DeepSeek V4.1 Flash
+> running in OpenCode. Review the code before relying on it for anything
+> sensitive.
 
 ![PrintHub](docs/PrintHub.png)
 

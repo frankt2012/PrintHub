@@ -52,6 +52,12 @@
       <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"></path>
       <path d="M8.5 12l2.4 2.4 4.6-4.8"></path>
     </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16"></path>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.04 11.04 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"></path>
+    </symbol>
   </svg>
 
   <header class="site-header">
@@ -61,9 +67,9 @@
         <span>PrintHub</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
+        <a href="#install">Get started</a>
         <a href="#features">Features</a>
         <a href="#screenshots">Screenshots</a>
-        <a href="#install">Install</a>
         <a href="https://github.com/frankt2012/PrintHub">GitHub</a>
       </nav>
       <a class="button small" href="https://github.com/frankt2012/PrintHub/releases/download/v0.4.0/PrintHub-0.4.0.dmg">Download</a>
@@ -74,21 +80,94 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">macOS · Creality K2 &amp; K1</p>
-          <h1>A native control room for your 3D printers.</h1>
+          <div class="pills">
+            <span class="pill pill-green">macOS 14+</span>
+            <span class="pill">Native SwiftUI</span>
+            <span class="pill">Local network only</span>
+          </div>
+          <h1>A native control room <span class="grad">for your 3D printers.</span></h1>
           <p class="lede">PrintHub watches Creality printers on your local network, shows their live camera and telemetry, and gives you safe controls — without a Creality account or cloud relay.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/frankt2012/PrintHub/releases/download/v0.4.0/PrintHub-0.4.0.dmg">Download for macOS</a>
-            <a class="button ghost" href="https://github.com/frankt2012/PrintHub">View on GitHub</a>
+            <a class="button primary" href="https://github.com/frankt2012/PrintHub/releases/download/v0.4.0/PrintHub-0.4.0.dmg">
+              <svg class="btn-icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              Download for macOS
+            </a>
+            <a class="button ghost" href="https://github.com/frankt2012/PrintHub">
+              <svg class="btn-icon" aria-hidden="true"><use href="#i-github"></use></svg>
+              View on GitHub
+            </a>
           </div>
-          <ul class="meta">
-            <li>Free &amp; open source</li>
-            <li>macOS 14+</li>
-            <li>Local network only</li>
-          </ul>
+          <div class="version-row">
+            <span class="pulse"></span>
+            <span>Latest release <strong>v0.4.0</strong></span>
+            <span class="sep">·</span>
+            <a href="https://github.com/frankt2012/PrintHub/releases">All releases</a>
+            <span class="sep">·</span>
+            <span>MIT licensed</span>
+          </div>
         </div>
         <div class="hero-shot">
-          <img src="PrintHub.png" alt="PrintHub main window showing a K2 Plus camera, telemetry and controls" width="1280" height="820">
+          <img src="PrintHub.png" alt="PrintHub main window showing a K2 Plus camera, telemetry and controls" width="1275" height="750" fetchpriority="high">
+        </div>
+      </div>
+      <div class="container">
+        <ul class="trust-strip" aria-label="Highlights">
+          <li><strong>Live camera</strong><span>WebRTC in the window and menu bar</span></li>
+          <li><strong>Read-only CFS</strong><span>brand names, colors and Auto-Refill pairs</span></li>
+          <li><strong>Print Timer</strong><span>formerly PrintClock, synced to your printer</span></li>
+          <li><strong>Local-first</strong><span>no account, no cloud relay</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="install" class="section install-section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Get started</p>
+          <h2>Install in under a minute.</h2>
+          <p class="section-lede">Use Homebrew, or download the DMG and drag the app to Applications. Requires macOS 14 Sonoma or later.</p>
+        </div>
+
+        <div class="install-cards">
+          <article class="install-card">
+            <div class="install-badge">Recommended</div>
+            <h3>Homebrew</h3>
+            <div class="code-card">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button class="copy-btn" type="button" data-copy="brew-code">Copy</button>
+              </div>
+              <pre><code id="brew-code">brew tap frankt2012/printhub
+brew trust frankt2012/printhub
+brew install --cask printhub</code></pre>
+            </div>
+            <p class="fine">The cask lives in a separate tap: <a href="https://github.com/frankt2012/homebrew-printhub">frankt2012/homebrew-printhub</a>.</p>
+          </article>
+
+          <article class="install-card">
+            <div class="install-badge install-badge-alt">Direct download</div>
+            <h3>Manual DMG</h3>
+            <ol class="steps">
+              <li>Download <a href="https://github.com/frankt2012/PrintHub/releases/download/v0.4.0/PrintHub-0.4.0.dmg"><strong>PrintHub-0.4.0.dmg</strong></a>.</li>
+              <li>Open the DMG and drag <strong>PrintHub</strong> to Applications.</li>
+              <li>On first launch, right-click the app and choose <strong>Open</strong> (the build is ad-hoc signed and not notarized).</li>
+              <li>Allow Local Network access when macOS asks, then add your printer.</li>
+            </ol>
+            <a class="button primary" href="https://github.com/frankt2012/PrintHub/releases/download/v0.4.0/PrintHub-0.4.0.dmg">
+              <svg class="btn-icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              Download PrintHub 0.4.0
+            </a>
+          </article>
+        </div>
+
+        <div class="requirements">
+          <h3>Requirements</h3>
+          <ul>
+            <li><strong>Mac:</strong> macOS 14 Sonoma or later.</li>
+            <li><strong>Printer:</strong> Creality K2 or K1 series on the same local network.</li>
+            <li><strong>Network:</strong> Local Network permission on first launch. No Creality account or cloud relay is used.</li>
+            <li><strong>Tested:</strong> K2 Plus with firmware 1.1.8.0. K1 Max support is in progress.</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -153,42 +232,21 @@
         </div>
         <div class="shot-grid">
           <figure class="shot">
-            <img src="PrintHub-timer.png" alt="PrintHub Print Timer window" loading="lazy">
+            <img src="PrintHub-timer.png" alt="PrintHub Print Timer window" width="942" height="1152" loading="lazy">
             <figcaption><strong>Print Timer.</strong> Manual finish-time planning, or live sync with the selected printer.</figcaption>
           </figure>
           <figure class="shot">
-            <img src="PrintHub-cfs.png" alt="PrintHub read-only CFS panel" loading="lazy">
+            <img src="PrintHub-cfs.png" alt="PrintHub read-only CFS panel" width="306" height="190" loading="lazy">
             <figcaption><strong>CFS panel.</strong> Brand names, materials, colors and read-only settings.</figcaption>
           </figure>
           <figure class="shot">
-            <img src="PrintHub-add-printer.png" alt="PrintHub Add Printer sheet with nearby printers" loading="lazy">
+            <img src="PrintHub-add-printer.png" alt="PrintHub Add Printer sheet with nearby printers" width="1010" height="756" loading="lazy">
             <figcaption><strong>Add Printer.</strong> Nearby printers appear automatically.</figcaption>
           </figure>
           <figure class="shot">
-            <img src="PrintHub-menubar.png" alt="PrintHub menu bar popover with camera and synced timer" loading="lazy">
+            <img src="PrintHub-menubar.png" alt="PrintHub menu bar popover with camera and synced timer" width="617" height="855" loading="lazy">
             <figcaption><strong>Menu bar.</strong> Live camera, quick controls and the Print Timer.</figcaption>
           </figure>
-        </div>
-      </div>
-    </section>
-
-    <section id="install" class="section">
-      <div class="container install-grid">
-        <div>
-          <p class="eyebrow">Get started</p>
-          <h2>Download or install with Homebrew.</h2>
-          <p class="section-lede">Requires macOS 14 Sonoma or later. The build is ad-hoc signed and not notarized, so right-click <strong>PrintHub</strong> in Applications and choose <strong>Open</strong> the first time if macOS blocks it.</p>
-          <div class="actions">
-            <a class="button primary" href="https://github.com/frankt2012/PrintHub/releases/download/v0.4.0/PrintHub-0.4.0.dmg">Download PrintHub 0.4.0</a>
-            <a class="button ghost" href="https://github.com/frankt2012/PrintHub/releases">Release notes</a>
-          </div>
-        </div>
-        <div class="code-card">
-          <div class="code-head">Homebrew</div>
-          <pre><code>brew tap frankt2012/printhub
-brew trust frankt2012/printhub
-brew install --cask printhub</code></pre>
-          <p class="fine">Tested on a K2 Plus with firmware 1.1.8.0. K1 Max support is in progress.</p>
         </div>
       </div>
     </section>
@@ -207,5 +265,6 @@ brew install --cask printhub</code></pre>
       </div>
     </div>
   </footer>
+  <script src="site.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 cask "printhub" do
-  version "0.3.0"
-  sha256 "6d18c3734fc0ae3b389927d7ed726e47729d571d27f023f1cede0faed59f2ec5"
+  version "0.4.0"
+  sha256 "066af72f839c7fdc095c12109d78f056833808395ed9ad1757572e998e4df474"
 
   url "https://github.com/frankt2012/PrintHub/releases/download/v#{version}/PrintHub-#{version}.dmg"
   name "PrintHub"

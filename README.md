@@ -11,6 +11,8 @@ account.
 Built first for the **K2 Plus** and **K1 Max**, with a model-driven design intended to
 cover most Creality OS / Klipper-based printers.
 
+**Website:** [frankt2012.github.io/PrintHub](https://frankt2012.github.io/PrintHub/)
+
 ## Install
 
 Download the latest DMG from the

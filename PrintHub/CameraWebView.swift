@@ -68,11 +68,19 @@ struct CameraWebView: NSViewRepresentable {
         }
 
         if (el) {
+          // go2rtc gives video-stream `flex: 1 0 320px`. In a 272px menu bar
+          // preview that refuses to shrink, so the video is centered in 320px
+          // and cropped with a black strip on the left. Pin it to the viewport.
+          el.style.flex = '0 0 100vw';
           el.style.width = '100vw';
           el.style.height = '100vh';
+          el.style.maxWidth = '100vw';
+          el.style.maxHeight = '100vh';
+          el.style.overflow = 'hidden';
         }
 
         video.controls = false;
+        video.style.display = 'block';
         video.muted = true;
         const playResult = video.play();
         if (playResult && typeof playResult.catch === 'function') {
